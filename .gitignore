@@ -55,3 +55,11 @@ CodeCoverage/
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+
+# JetBrains Rider
+.idea/
+
+# SQLite database files (created at runtime)
+*.db
+*.db-shm
+*.db-wal
