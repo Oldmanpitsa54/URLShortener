@@ -59,6 +59,9 @@ nunit-*.xml
 # JetBrains Rider
 .idea/
 
+# Claude Code local tooling config (dev server launch settings)
+.claude/
+
 .backup/
 
 # SQLite database files (created at runtime)
