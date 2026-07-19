@@ -33,29 +33,37 @@ public class StatsService
 
         var totalClicks = await clicksQuery.CountAsync();
 
-        var rawClicksPerDay = await clicksQuery
-            .GroupBy(c => c.Timestamp.Date)
-            .Select(g => new { Date = g.Key, Count = g.Count() })
-            .OrderBy(x => x.Date)
+        var timestamps = await clicksQuery
+            .Select(c => c.Timestamp)
             .ToListAsync();
 
-        var clicksPerDay = rawClicksPerDay
-            .Select(x => new DailyClickCount(DateOnly.FromDateTime(x.Date), x.Count))
+        var clicksPerDay = timestamps
+            .GroupBy(t => DateOnly.FromDateTime(t))
+            .Select(g => new DailyClickCount(g.Key, g.Count()))
+            .OrderBy(x => x.Date)
             .ToList();
 
-        var topReferrers = await clicksQuery
+        var rawTopReferrers = await clicksQuery
             .GroupBy(c => c.Referrer ?? UnknownReferrer)
-            .Select(g => new ReferrerCount(g.Key, g.Count()))
+            .Select(g => new { Key = g.Key, Count = g.Count() })
             .OrderByDescending(x => x.Count)
             .Take(TopN)
             .ToListAsync();
 
-        var topUserAgents = await clicksQuery
+        var topReferrers = rawTopReferrers
+            .Select(x => new ReferrerCount(x.Key, x.Count))
+            .ToList();
+
+        var rawTopUserAgents = await clicksQuery
             .GroupBy(c => c.UserAgent ?? UnknownUserAgent)
-            .Select(g => new UserAgentCount(g.Key, g.Count()))
+            .Select(g => new { Key = g.Key, Count = g.Count() })
             .OrderByDescending(x => x.Count)
             .Take(TopN)
             .ToListAsync();
+
+        var topUserAgents = rawTopUserAgents
+            .Select(x => new UserAgentCount(x.Key, x.Count))
+            .ToList();
 
         return new LinkStats(totalClicks, clicksPerDay, topReferrers, topUserAgents);
     }
