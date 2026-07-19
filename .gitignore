@@ -59,6 +59,8 @@ nunit-*.xml
 # JetBrains Rider
 .idea/
 
+.backup/
+
 # SQLite database files (created at runtime)
 *.db
 *.db-shm
