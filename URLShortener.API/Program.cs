@@ -15,12 +15,6 @@ builder.Services.AddControllers()
         options.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
     });
 
-// AddControllers().AddJsonOptions() выше настраивает только реальную
-// (де)сериализацию контроллеров (Microsoft.AspNetCore.Mvc.JsonOptions).
-// Генератор схемы OpenAPI (AddOpenApi ниже) читает настройки из ДРУГОГО
-// набора опций (Microsoft.AspNetCore.Http.Json.JsonOptions) — без этого
-// блока Swagger показывал бы camelCase-примеры (longUrl), которые реально
-// API не принимает (ждёт long_url) — ровно так и произошло на практике.
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
     options.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower;
