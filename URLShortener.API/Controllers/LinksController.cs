@@ -21,7 +21,7 @@ public class LinksController : ControllerBase
     public async Task<ActionResult<LinkResponse>> Create(CreateLinkRequest request)
     {
         var link = await _linkService.CreateAsync(request);
-        var response = LinkResponse.FromEntity(link);
+        var response = LinkResponse.FromEntity(link, GetBaseUrl());
 
         return CreatedAtAction(nameof(GetBySlug), new { slug = link.Slug }, response);
     }
@@ -30,7 +30,7 @@ public class LinksController : ControllerBase
     public async Task<ActionResult<LinkResponse>> GetBySlug(string slug)
     {
         var link = await _linkService.GetAsync(slug);
-        return Ok(LinkResponse.FromEntity(link));
+        return Ok(LinkResponse.FromEntity(link, GetBaseUrl()));
     }
 
     [HttpGet("{slug}/stats")]
@@ -47,4 +47,6 @@ public class LinksController : ControllerBase
         await _linkService.DeactivateAsync(slug);
         return NoContent();
     }
+
+    private string GetBaseUrl() => $"{Request.Scheme}://{Request.Host}";
 }
